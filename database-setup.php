@@ -13,22 +13,30 @@ if (PHP_SAPI !== 'cli') {
 
 echo "\n=== UniGate Database Setup ===\n\n";
 
-// Load environment
+// Load environment: real environment variables take precedence over .env
 $envPath = __DIR__ . '/.env';
-if (!file_exists($envPath)) {
-    die("ERROR: .env file not found. Please copy .env.example to .env\n");
+$env = [];
+if (file_exists($envPath)) {
+    $parsedEnv = parse_ini_file($envPath, false, INI_SCANNER_TYPED);
+    if ($parsedEnv === false) {
+        die("ERROR: Failed to parse .env file\n");
+    }
+    $env = $parsedEnv;
 }
 
-$env = parse_ini_file($envPath);
-if (!$env) {
-    die("ERROR: Failed to parse .env file\n");
-}
+$envValue = static function (string $key, $default) use ($env) {
+    if (array_key_exists($key, $env)) {
+        return $env[$key];
+    }
+    $value = getenv($key);
+    return $value === false ? $default : $value;
+};
 
-$dbHost = $env['DB_HOST'] ?? '127.0.0.1';
-$dbPort = $env['DB_PORT'] ?? 3306;
-$dbName = $env['DB_NAME'] ?? 'unigate';
-$dbUser = $env['DB_USER'] ?? 'root';
-$dbPass = $env['DB_PASS'] ?? '';
+$dbHost = (string)$envValue('DB_HOST', '127.0.0.1');
+$dbPort = (int)$envValue('DB_PORT', 3306);
+$dbName = (string)$envValue('DB_NAME', 'unigate');
+$dbUser = (string)$envValue('DB_USER', 'root');
+$dbPass = (string)$envValue('DB_PASS', '');
 
 echo "Database Settings:\n";
 echo "  Host: $dbHost:$dbPort\n";
@@ -59,12 +67,20 @@ try {
         throw new Exception("Failed to read schema.sql");
     }
     
-    // Split by semicolons and execute each statement
-    $statements = array_filter(array_map('trim', explode(';', $schema)));
-    foreach ($statements as $stmt) {
-        if (empty($stmt) || strpos($stmt, '--') === 0) {
-            continue;
+    // Strip comment lines, split by semicolons and execute each statement
+    $splitStatements = static function (string $sql): array {
+        $lines = preg_split('/\R/', $sql) ?: [];
+        $clean = [];
+        foreach ($lines as $line) {
+            if (str_starts_with(ltrim($line), '--')) {
+                continue;
+            }
+            $clean[] = $line;
         }
+        $joined = implode("\n", $clean);
+        return array_values(array_filter(array_map('trim', explode(';', $joined)), static fn (string $s): bool => $s !== ''));
+    };
+    foreach ($splitStatements($schema) as $stmt) {
         $pdo->exec($stmt);
     }
     echo "✓ Schema created successfully\n\n";
@@ -76,11 +92,7 @@ try {
         throw new Exception("Failed to read seeds.sql");
     }
     
-    $statements = array_filter(array_map('trim', explode(';', $seeds)));
-    foreach ($statements as $stmt) {
-        if (empty($stmt) || strpos($stmt, '--') === 0) {
-            continue;
-        }
+    foreach ($splitStatements($seeds) as $stmt) {
         try {
             $pdo->exec($stmt);
         } catch (PDOException $e) {

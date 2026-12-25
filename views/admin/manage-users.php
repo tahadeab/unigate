@@ -8,6 +8,7 @@ global $pdo;
 
 // إنشاء مستخدم
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'create') {
+  verifyCsrf();
   $email = trim($_POST['email'] ?? '');
   $name = trim($_POST['name'] ?? '');
   $password = trim($_POST['password'] ?? '');
@@ -27,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'creat
       if ($rr = $r->fetch()) {
         $pdo->prepare('INSERT INTO user_role (user_id, role_id) VALUES (:uid, :rid)')->execute([':uid' => $uid, ':rid' => $rr['id']]);
       }
-      header('Location: manage_users.php');
+      header('Location: ' . APP_URL . '/admin/manage-users');
       exit;
     } catch (Throwable $e) {
       $error = 'Error: ' . $e->getMessage();
@@ -37,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'creat
 
 // تحديث مستخدم
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update') {
+  verifyCsrf();
   $id = (int)($_POST['id'] ?? 0);
   $email = trim($_POST['email'] ?? '');
   $name = trim($_POST['name'] ?? '');
@@ -59,9 +61,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
 
   if (!$error) {
     try {
-      $hash = password_hash($password, PASSWORD_DEFAULT);
-      $stmt = $pdo->prepare('UPDATE users SET email = :email, name = :name, password_hash = :hash, updated_at = NOW() WHERE id = :id');
-      $stmt->execute([':email' => $email, ':name' => $name, ':hash' => $hash, ':id' => $id]);
+      if ($password !== '') {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = $pdo->prepare('UPDATE users SET email = :email, name = :name, password_hash = :hash, updated_at = NOW() WHERE id = :id');
+        $stmt->execute([':email' => $email, ':name' => $name, ':hash' => $hash, ':id' => $id]);
+      } else {
+        $stmt = $pdo->prepare('UPDATE users SET email = :email, name = :name, updated_at = NOW() WHERE id = :id');
+        $stmt->execute([':email' => $email, ':name' => $name, ':id' => $id]);
+      }
       // update role mapping
       $r = $pdo->prepare('SELECT id FROM roles WHERE name = :name LIMIT 1');
       $r->execute([':name' => $role]);
@@ -69,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
         $pdo->prepare('DELETE FROM user_role WHERE user_id = :uid')->execute([':uid' => $id]);
         $pdo->prepare('INSERT INTO user_role (user_id, role_id) VALUES (:uid, :rid)')->execute([':uid' => $id, ':rid' => $rr['id']]);
       }
-      header('Location: manage_users.php');
+      header('Location: ' . APP_URL . '/admin/manage-users');
       exit;
     } catch (Throwable $e) {
       $error = 'خطأ: ' . $e->getMessage();
@@ -78,8 +85,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
 }
 
 // حذف مستخدم
-if (($_GET['action'] ?? '') === 'delete') {
-  $id = (int)($_GET['id'] ?? 0);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
+  verifyCsrf();
+  $id = (int)($_POST['id'] ?? 0);
   try {
     // check if deleting last admin
     $r = $pdo->prepare('SELECT r.name FROM user_role ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id = :id LIMIT 1');
@@ -94,7 +102,7 @@ if (($_GET['action'] ?? '') === 'delete') {
     if (!$error) {
       $stmt = $pdo->prepare('DELETE FROM users WHERE id = :id');
       $stmt->execute([':id' => $id]);
-      header('Location: manage_users.php');
+      header('Location: ' . APP_URL . '/admin/manage-users');
       exit;
     }
   } catch (Throwable $e) {
@@ -140,8 +148,8 @@ if (($_GET['action'] ?? '') === 'edit') {
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="page-title">👥 إدارة المستخدمين</h2>
     <div>
-      <a href="dashboard.php" class="btn btn-outline-secondary btn-sm">🏠 الرئيسية</a>
-      <a href="../auth/logout.php" class="btn btn-outline-danger btn-sm">🚪 خروج</a>
+      <a href="<?= APP_URL ?>/admin/dashboard" class="btn btn-outline-secondary btn-sm">🏠 الرئيسية</a>
+      <form method="post" action="<?= APP_URL ?>/auth/logout" class="d-inline"><?= csrfField() ?><button type="submit" class="btn btn-outline-danger btn-sm">🚪 خروج</button></form>
     </div>
   </div>
 
@@ -153,6 +161,7 @@ if (($_GET['action'] ?? '') === 'edit') {
     <div class="card-header bg-success text-white">➕ إضافة مستخدم جديد</div>
     <div class="card-body">
       <form method="post" class="row g-3">
+<?= csrfField() ?>
         <input type="hidden" name="action" value="create">
         <div class="col-md-3">
           <label class="form-label">البريد الإلكتروني</label>
@@ -186,6 +195,7 @@ if (($_GET['action'] ?? '') === 'edit') {
     <div class="card-header bg-warning text-white">✏️ تعديل مستخدم</div>
     <div class="card-body">
       <form method="post" class="row g-3">
+<?= csrfField() ?>
         <input type="hidden" name="action" value="update">
         <input type="hidden" name="id" value="<?= (int)$editUser['id'] ?>">
         <div class="col-md-3">
@@ -210,7 +220,7 @@ if (($_GET['action'] ?? '') === 'edit') {
         </div>
         <div class="col-12 d-flex gap-2 mt-3">
           <button class="btn btn-warning">تحديث</button>
-          <a href="manage_users.php" class="btn btn-secondary">إلغاء</a>
+          <a href="<?= APP_URL ?>/admin/manage-users" class="btn btn-secondary">إلغاء</a>
         </div>
       </form>
     </div>
@@ -236,8 +246,8 @@ if (($_GET['action'] ?? '') === 'edit') {
                   <td><?= htmlspecialchars($row['phone']) ?></td>
                   <td><?= htmlspecialchars($row['role_name'] ?? '') ?></td>
                   <td class="d-flex gap-1">
-                    <a href="manage_users.php?action=edit&id=<?= (int)$row['id'] ?>" class="btn btn-sm btn-warning">تعديل</a>
-                    <a href="manage_users.php?action=delete&id=<?= (int)$row['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('حذف المستخدم؟')">حذف</a>
+                    <a href="<?= APP_URL ?>/admin/manage-users?action=edit&id=<?= (int)$row['id'] ?>" class="btn btn-sm btn-warning">تعديل</a>
+                    <form method="post" action="<?= APP_URL ?>/admin/manage-users" class="d-inline" onsubmit="return confirm('حذف المستخدم؟')"><?= csrfField() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int)$row['id'] ?>"><button type="submit" class="btn btn-sm btn-danger">حذف</button></form>
                   </td>
                 </tr>
               <?php endforeach; ?>

@@ -10,6 +10,7 @@ $teachers = $teachersStmt->fetchAll();
 
 // إنشاء مادة
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'create') {
+    verifyCsrf();
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $teacher_id = (int)($_POST['teacher_id'] ?? 0);
@@ -17,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'creat
     try {
       $stmt = $pdo->prepare('INSERT INTO courses (title, description, teacher_id, created_at) VALUES (:title, :desc, :tid, NOW())');
       $stmt->execute([':title' => $title, ':desc' => $description, ':tid' => $teacher_id ?: null]);
-      header('Location: manage_courses.php');
+      header('Location: ' . APP_URL . '/admin/manage-courses');
       exit;
     } catch (Throwable $e) {
       $error = 'خطأ: ' . $e->getMessage();
@@ -26,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'creat
 
 // تحديث مادة
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update') {
+    verifyCsrf();
     $id = (int)($_POST['id'] ?? 0);
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
@@ -34,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
     try {
       $stmt = $pdo->prepare('UPDATE courses SET title = :title, description = :desc, teacher_id = :tid, updated_at = NOW() WHERE id = :id');
       $stmt->execute([':title' => $title, ':desc' => $description, ':tid' => $teacher_id ?: null, ':id' => $id]);
-      header('Location: manage_courses.php');
+      header('Location: ' . APP_URL . '/admin/manage-courses');
       exit;
     } catch (Throwable $e) {
       $error = 'خطأ: ' . $e->getMessage();
@@ -42,12 +44,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
 }
 
 // حذف مادة
-if (($_GET['action'] ?? '') === 'delete') {
-    $id = (int)($_GET['id'] ?? 0);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
+    verifyCsrf();
+    $id = (int)($_POST['id'] ?? 0);
     try {
       $stmt = $pdo->prepare('DELETE FROM courses WHERE id = :id');
       $stmt->execute([':id' => $id]);
-      header('Location: manage_courses.php');
+      header('Location: ' . APP_URL . '/admin/manage-courses');
       exit;
     } catch (Throwable $e) {
       $error = 'خطأ: ' . $e->getMessage();
@@ -171,8 +174,8 @@ $courses = $stmt->fetchAll();
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="page-title">📚 إدارة المواد</h2>
     <div>
-      <a href="dashboard.php" class="btn btn-outline-secondary btn-sm">🏠 الرئيسية</a>
-      <a href="../auth/logout.php" class="btn btn-outline-danger btn-sm">🚪 خروج</a>
+      <a href="<?= APP_URL ?>/admin/dashboard" class="btn btn-outline-secondary btn-sm">🏠 الرئيسية</a>
+      <form method="post" action="<?= APP_URL ?>/auth/logout" class="d-inline"><?= csrfField() ?><button type="submit" class="btn btn-outline-danger btn-sm">🚪 خروج</button></form>
     </div>
   </div>
 
@@ -185,6 +188,7 @@ $courses = $stmt->fetchAll();
     <div class="card-header bg-success text-white">➕ إضافة مادة جديدة</div>
     <div class="card-body">
       <form method="post" class="row g-3">
+<?= csrfField() ?>
         <input type="hidden" name="action" value="create">
         <div class="col-md-4">
           <label class="form-label">العنوان</label>
@@ -216,6 +220,7 @@ $courses = $stmt->fetchAll();
     <div class="card-header bg-warning text-white">✏️ تعديل مادة</div>
     <div class="card-body">
       <form method="post" class="row g-3">
+<?= csrfField() ?>
         <input type="hidden" name="action" value="update">
         <input type="hidden" name="id" value="<?= (int)$editCourse['id'] ?>">
         <div class="col-md-4">
@@ -239,7 +244,7 @@ $courses = $stmt->fetchAll();
         </div>
         <div class="col-12">
           <button class="btn btn-warning mt-2">🔄 تحديث</button>
-          <a href="manage_courses.php" class="btn btn-secondary mt-2">إلغاء</a>
+          <a href="<?= APP_URL ?>/admin/manage-courses" class="btn btn-secondary mt-2">إلغاء</a>
         </div>
       </form>
     </div>
@@ -270,8 +275,8 @@ $courses = $stmt->fetchAll();
                 <td><?= htmlspecialchars($c['teacher_name'] ?? '—') ?></td>
                 <td><?= htmlspecialchars($c['created_at']) ?></td>
                 <td class="d-flex gap-1 justify-content-center">
-                  <a href="manage_courses.php?action=edit&id=<?= (int)$c['id'] ?>" class="btn btn-sm btn-warning">تعديل</a>
-                  <a href="manage_courses.php?action=delete&id=<?= (int)$c['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('حذف المادة؟')">حذف</a>
+                  <a href="<?= APP_URL ?>/admin/manage-courses?action=edit&id=<?= (int)$c['id'] ?>" class="btn btn-sm btn-warning">تعديل</a>
+                  <form method="post" action="<?= APP_URL ?>/admin/manage-courses" class="d-inline" onsubmit="return confirm('حذف المادة؟')"><?= csrfField() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>"><button type="submit" class="btn btn-sm btn-danger">حذف</button></form>
                 </td>
               </tr>
             <?php endforeach; ?>

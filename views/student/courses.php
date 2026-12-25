@@ -4,24 +4,26 @@ require_role('student');
 $me = current_user();
 $student_id = (int)($me['id'] ?? 0);
 
-$uploadDir = __DIR__ . '/../uploads';
-if (!is_dir($uploadDir)) { @mkdir($uploadDir, 0777, true); }
+$uploadDir = UPLOAD_PATH . '/lectures';
+if (!is_dir($uploadDir)) { @mkdir($uploadDir, 0775, true); }
 
 global $pdo;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'enroll') {
+  verifyCsrf();
   $course_id = (int)($_POST['course_id'] ?? 0);
   $check = $pdo->prepare('SELECT id FROM enrollments WHERE student_id = :sid AND course_id = :cid');
   $check->execute([':sid' => $student_id, ':cid' => $course_id]);
   if (!$check->fetch()) {
-    $stmt = $pdo->prepare('INSERT INTO enrollments (student_id, course_id, created_at) VALUES (:sid, :cid, NOW())');
+    $stmt = $pdo->prepare('INSERT INTO enrollments (student_id, course_id, enrolled_at) VALUES (:sid, :cid, NOW())');
     $stmt->execute([':sid' => $student_id, ':cid' => $course_id]);
   }
-  header('Location: courses.php');
+  header('Location: ' . APP_URL . '/student/courses');
   exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'submit_assignment') {
+  verifyCsrf();
   $assignment_id = (int)($_POST['assignment_id'] ?? 0);
   $chk = $pdo->prepare('SELECT a.id FROM assignments a JOIN enrollments e ON e.course_id = a.course_id WHERE a.id = :aid AND e.student_id = :sid');
   $chk->execute([':aid' => $assignment_id, ':sid' => $student_id]);
@@ -52,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'submi
             $newName = $random . '.' . $ext;
             $dest = $uploadDir . '/' . $newName;
             if (move_uploaded_file($_FILES['file']['tmp_name'], $dest)) {
-              $path = '/uploads/' . $newName;
+              $path = '/uploads/lectures/' . $newName;
             }
           }
         }
@@ -61,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'submi
     $stmt = $pdo->prepare('INSERT INTO submissions (assignment_id, student_id, file_path, submitted_at) VALUES (:aid, :sid, :path, NOW())');
     $stmt->execute([':aid' => $assignment_id, ':sid' => $student_id, ':path' => $path]);
   }
-  header('Location: courses.php');
+  header('Location: ' . APP_URL . '/student/courses');
   exit;
 }
 
@@ -105,8 +107,8 @@ $assignments = $stmt->fetchAll();
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="page-title">📚 موادي</h2>
     <div>
-      <a href="dashboard.php" class="btn btn-outline-secondary btn-sm">🏠 الرئيسية</a>
-      <a href="../auth/logout.php" class="btn btn-outline-danger btn-sm">🚪 خروج</a>
+      <a href="<?= APP_URL ?>/student/dashboard" class="btn btn-outline-secondary btn-sm">🏠 الرئيسية</a>
+      <form method="post" action="<?= APP_URL ?>/auth/logout" class="d-inline"><?= csrfField() ?><button type="submit" class="btn btn-outline-danger btn-sm">🚪 خروج</button></form>
     </div>
   </div>
 
@@ -114,6 +116,7 @@ $assignments = $stmt->fetchAll();
     <div class="card-header bg-success text-white">➕ تسجيل في مقرر (اختياري)</div>
     <div class="card-body">
       <form method="post" class="row g-3">
+<?= csrfField() ?>
         <input type="hidden" name="action" value="enroll">
         <div class="col-md-8">
           <label class="form-label">اختر مقررًا</label>
@@ -162,6 +165,7 @@ $assignments = $stmt->fetchAll();
               <td><?= htmlspecialchars($a['due_date'] ?? '—') ?></td>
               <td>
                 <form method="post" enctype="multipart/form-data" class="d-flex gap-2">
+<?= csrfField() ?>
                   <input type="hidden" name="action" value="submit_assignment">
                   <input type="hidden" name="assignment_id" value="<?= (int)$a['id'] ?>">
                   <input type="file" name="file" class="form-control form-control-sm" required>

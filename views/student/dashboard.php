@@ -86,7 +86,7 @@ $graded = (int)$stmt->fetch()['c'];
     <h2 class="page-title">🎒 لوحة تحكم الطالب</h2>
     <div>
       <span class="me-3">مرحباً، <?= htmlspecialchars($me['name']) ?></span>
-      <a href="../auth/logout.php" class="btn btn-outline-danger btn-sm">🚪 خروج</a>
+      <form method="post" action="<?= APP_URL ?>/auth/logout" class="d-inline"><?= csrfField() ?><button type="submit" class="btn btn-outline-danger btn-sm">🚪 خروج</button></form>
     </div>
   </div>
 
@@ -118,8 +118,8 @@ $graded = (int)$stmt->fetch()['c'];
   </div>
 
   <div class="mt-4 d-flex gap-2">
-    <a href="courses.php" class="btn btn-primary flex-fill">📚 مقرراتي</a>
-    <a href="grades.php" class="btn btn-secondary flex-fill">📝 الدرجات</a>
+    <a href="<?= APP_URL ?>/student/courses" class="btn btn-primary flex-fill">📚 مقرراتي</a>
+    <a href="<?= APP_URL ?>/student/grades" class="btn btn-secondary flex-fill">📝 الدرجات</a>
   </div>
 </div>
 </body>

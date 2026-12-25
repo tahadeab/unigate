@@ -64,7 +64,7 @@ WHERE r.name = 'student'
 INSERT IGNORE INTO users (email, password_hash, name, phone, is_email_verified, status)
 VALUES (
     'admin@unigate.com',
-    '$2y$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LQv3c1yqBWVHxkd0LH',
+    '$2y$12$CJP8/45qKfVUdw6GlcBqle9e0GiKozEBaxAcpOJJQKCvnGKP57M.e',
     'Administrator',
     NULL,
     1,
@@ -95,7 +95,7 @@ INSERT IGNORE INTO departments (name, code) VALUES
 INSERT IGNORE INTO users (email, password_hash, name, phone, is_email_verified, status)
 VALUES (
     'student@unigate.com',
-    '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    '$2y$12$wX6C/FtbVI5QWXQytxW1q.1gKhf7FXrmtbDb3PgQHErx5iHuwKKxG',
     'Test Student',
     '1234567890',
     1,
@@ -116,7 +116,7 @@ WHERE u.email = 'student@unigate.com'
 INSERT IGNORE INTO users (email, password_hash, name, phone, department_id, is_email_verified, status)
 SELECT 
     'professor@unigate.com',
-    '$2y$12$k5dW6E0Y.EXy3L/lU4X5PO9dzR8YIvHx.7rR4WlF2I4iVQR5qKLJW',
+    '$2y$12$GzTMHLAp3A0TvCDL7yZmaOG3yevzubtGU7uBQJ8qQo/b9jssUuptu',
     'Test Professor',
     '0987654321',
     d.id,

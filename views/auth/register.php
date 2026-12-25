@@ -26,6 +26,7 @@ $flash = getFlash();
             <?php endif; ?>
 
             <form method="POST" action="<?= APP_URL ?>/auth/register">
+<?= csrfField() ?>
                 <div class="mb-3">
                     <label for="name" class="form-label">الاسم / Name</label>
                     <input type="text" class="form-control" id="name" name="name" required autofocus>

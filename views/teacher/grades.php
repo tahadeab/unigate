@@ -7,6 +7,7 @@ global $pdo;
 
 // تحديث درجة
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'grade') {
+    verifyCsrf();
     $submission_id = (int)($_POST['submission_id'] ?? 0);
     $grade = $_POST['grade'] !== '' ? (float)$_POST['grade'] : null;
 
@@ -21,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'grade
       $stmt = $pdo->prepare('UPDATE submissions SET grade = :grade WHERE id = :id');
       $stmt->execute([':grade' => $grade, ':id' => $submission_id]);
     }
-    header('Location: grades.php');
+    header('Location: ' . APP_URL . '/teacher/grades');
     exit;
 }
 
@@ -118,8 +119,8 @@ $subs = $stmt->fetchAll();
   <div class="page-header d-flex justify-content-between align-items-center">
     <h2>📝 التقييمات</h2>
     <div>
-      <a href="dashboard.php" class="btn btn-outline-light btn-sm">🏠 الرئيسية</a>
-      <a href="../auth/logout.php" class="btn btn-outline-danger btn-sm">🚪 خروج</a>
+      <a href="<?= APP_URL ?>/teacher/dashboard" class="btn btn-outline-light btn-sm">🏠 الرئيسية</a>
+      <form method="post" action="<?= APP_URL ?>/auth/logout" class="d-inline"><?= csrfField() ?><button type="submit" class="btn btn-outline-danger btn-sm">🚪 خروج</button></form>
     </div>
   </div>
 
@@ -154,6 +155,7 @@ $subs = $stmt->fetchAll();
               <td><?= $s['grade'] !== null ? htmlspecialchars($s['grade']) : '—' ?></td>
               <td>
                 <form method="post" class="d-flex gap-2 justify-content-center">
+<?= csrfField() ?>
                   <input type="hidden" name="action" value="grade">
                   <input type="hidden" name="submission_id" value="<?= (int)$s['id'] ?>">
                   <input type="number" step="0.01" min="0" max="100" name="grade"

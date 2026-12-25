@@ -6,28 +6,33 @@
 
 declare(strict_types=1);
 
-// Load environment variables from .env file
+// Load environment variables from .env file when present.
+// Real environment variables take precedence over .env values.
 $envPath = __DIR__ . '/../../.env';
-if (!file_exists($envPath)) {
-    die('ERROR: .env file not found. Please copy .env.example to .env and configure your settings.');
-}
-
-$env = parse_ini_file($envPath, false, INI_SCANNER_TYPED);
-if ($env === false) {
-    die('ERROR: Failed to parse .env file. Please check syntax.');
+$env = [];
+if (file_exists($envPath)) {
+    $parsedEnv = parse_ini_file($envPath, false, INI_SCANNER_TYPED);
+    if ($parsedEnv === false) {
+        die('ERROR: Failed to parse .env file. Please check syntax.');
+    }
+    $env = $parsedEnv;
 }
 
 // Helper function to get environment variable with default
 function env(string $key, $default = null) {
     global $env;
-    return $env[$key] ?? $default;
+    if (array_key_exists($key, $env)) {
+        return $env[$key];
+    }
+    $value = getenv($key);
+    return $value === false ? $default : $value;
 }
 
 // Define application constants
 define('APP_NAME', env('APP_NAME', 'UniGate'));
 define('APP_URL', env('APP_URL', 'http://localhost/UniGate'));
 define('APP_ENV', env('APP_ENV', 'local'));
-define('APP_DEBUG', env('APP_DEBUG', true));
+define('APP_DEBUG', filter_var(env('APP_DEBUG', false), FILTER_VALIDATE_BOOLEAN));
 
 // Define paths
 define('ROOT_PATH', dirname(__DIR__, 2));

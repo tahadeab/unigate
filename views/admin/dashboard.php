@@ -70,13 +70,13 @@ $me = current_user();
     <h2 class="page-title">👨‍💻 لوحة تحكم المدير</h2>
     <div>
       <span class="me-3">مرحباً، <?= htmlspecialchars($me['name']) ?> (<?= htmlspecialchars($_SESSION['role'] ?? '') ?>)</span>
-      <a href="../auth/logout.php" class="btn btn-outline-danger btn-sm">🚪 تسجيل الخروج</a>
+      <form method="post" action="<?= APP_URL ?>/auth/logout" class="d-inline"><?= csrfField() ?><button type="submit" class="btn btn-outline-danger btn-sm">🚪 تسجيل الخروج</button></form>
     </div>
   </div>
 
   <div class="row g-3">
     <div class="col-md-6">
-      <a href="manage_users.php" class="text-decoration-none">
+      <a href="<?= APP_URL ?>/admin/manage-users" class="text-decoration-none">
         <div class="card shadow-sm h-100">
           <div class="card-body text-center">
             <h4>👥 إدارة المستخدمين</h4>
@@ -86,7 +86,7 @@ $me = current_user();
       </a>
     </div>
     <div class="col-md-6">
-      <a href="manage_courses.php" class="text-decoration-none">
+      <a href="<?= APP_URL ?>/admin/manage-courses" class="text-decoration-none">
         <div class="card shadow-sm h-100">
           <div class="card-body text-center">
             <h4>📚 إدارة المواد</h4>
@@ -98,7 +98,7 @@ $me = current_user();
   </div>
   <div class="row g-3 mt-3">
     <div class="col-md-6">
-      <a href="../departments.php" class="text-decoration-none">
+      <a href="<?= APP_URL ?>/departments" class="text-decoration-none">
         <div class="card shadow-sm h-100">
           <div class="card-body text-center">
             <h4>🏛️ إدارة الأقسام</h4>
@@ -108,7 +108,7 @@ $me = current_user();
       </a>
     </div>
     <div class="col-md-6">
-      <a href="../subjects.php" class="text-decoration-none">
+      <a href="<?= APP_URL ?>/subjects" class="text-decoration-none">
         <div class="card shadow-sm h-100">
           <div class="card-body text-center">
             <h4>📘 إدارة المواد (جديد)</h4>

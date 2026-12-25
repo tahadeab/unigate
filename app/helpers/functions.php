@@ -115,6 +115,35 @@ function generateToken(int $length = 32): string {
 }
 
 /**
+ * Get (or create) the current session CSRF token.
+ */
+function csrfToken(): string {
+    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+/**
+ * Render a hidden CSRF input field.
+ */
+function csrfField(): string {
+    return '<input type="hidden" name="csrf_token" value="' . h(csrfToken()) . '">';
+}
+
+/**
+ * Abort the request when the submitted CSRF token is missing or invalid.
+ */
+function verifyCsrf(): void {
+    $token = $_POST['csrf_token'] ?? '';
+    if (!is_string($token) || !hash_equals(csrfToken(), $token)) {
+        http_response_code(419);
+        echo APP_DEBUG ? 'Invalid CSRF token.' : 'Invalid request. Please refresh and try again.';
+        exit;
+    }
+}
+
+/**
  * Validate email
  */
 function isValidEmail(string $email): bool {
@@ -148,7 +177,8 @@ function isAllowedFileType(string $filename, array $allowed = ['pdf', 'doc', 'do
  * Get user IP address
  */
 function getUserIP(): string {
-    return $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : 'unknown';
 }
 
 /**

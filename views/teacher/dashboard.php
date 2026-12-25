@@ -99,7 +99,7 @@ $subs_new = (int)$stmt->fetch()['c'];
     <h2><i class="bi bi-mortarboard"></i> لوحة تحكم المعلم</h2>
     <div>
       <span class="me-3">👋 مرحباً، <?= htmlspecialchars($me['name']) ?></span>
-      <a href="../auth/logout.php" class="btn btn-outline-danger btn-sm">🚪 خروج</a>
+      <form method="post" action="<?= APP_URL ?>/auth/logout" class="d-inline"><?= csrfField() ?><button type="submit" class="btn btn-outline-danger btn-sm">🚪 خروج</button></form>
     </div>
   </div>
 
@@ -125,10 +125,10 @@ $subs_new = (int)$stmt->fetch()['c'];
   </div>
 
   <div class="mt-5 text-center">
-    <a href="my_courses.php" class="btn btn-primary btn-custom me-2">
+    <a href="<?= APP_URL ?>/teacher/my-courses" class="btn btn-primary btn-custom me-2">
       <i class="bi bi-book"></i> مقرراتي
     </a>
-    <a href="grades.php" class="btn btn-secondary btn-custom">
+    <a href="<?= APP_URL ?>/teacher/grades" class="btn btn-secondary btn-custom">
       <i class="bi bi-clipboard-check"></i> التقييمات
     </a>
   </div>

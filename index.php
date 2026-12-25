@@ -6,6 +6,20 @@
 
 declare(strict_types=1);
 
+// When using `php -S`, serve existing static files (CSS/JS/assets) directly.
+if (PHP_SAPI === 'cli-server') {
+    $requested = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    $candidate = realpath(__DIR__ . $requested);
+    if ($candidate !== false && str_starts_with($candidate, __DIR__) && is_file($candidate)
+        && !str_ends_with($candidate, '.php')) {
+        return false;
+    }
+}
+
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+
 // Load core files
 require_once __DIR__ . '/app/config/config.php';
 require_once __DIR__ . '/app/config/database.php';
@@ -16,9 +30,9 @@ require_once __DIR__ . '/app/helpers/response.php';
 $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $method = $_SERVER['REQUEST_METHOD'];
 
-// Remove base path if running in subdirectory
-$basePath = '/UniGate';
-if (strpos($uri, $basePath) === 0) {
+// Remove base path if running in a configured subdirectory
+$basePath = rtrim((string)parse_url(APP_URL, PHP_URL_PATH), '/');
+if ($basePath !== '' && str_starts_with($uri, $basePath)) {
     $uri = substr($uri, strlen($basePath));
 }
 
@@ -37,7 +51,7 @@ if ($uri === '/' || $uri === '') {
 }
 
 // Authentication Routes
-if (str starts_with($uri, '/auth')) {
+if (str_starts_with($uri, '/auth')) {
     require_once __DIR__ . '/app/controllers/AuthController.php';
     
     switch ($uri) {

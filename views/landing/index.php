@@ -19,7 +19,7 @@ function t(string $ar, string $en, string $lang): string {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?php echo t('منصة المحاضرات الإلكترونية', 'E-Lecture Platform', $lang); ?></title>
-  <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="<?= APP_URL ?>/public/css/landing.css">
 </head>
 <body>
 <div class="page-root">
@@ -29,7 +29,7 @@ function t(string $ar, string $en, string $lang): string {
       <button id="themeToggle" class="btn-ghost" type="button">🌓</button>
       <a href="?lang=ar" class="btn-link">AR</a>
       <a href="?lang=en" class="btn-link">EN</a>
-      <a href="../auth/login.php" class="btn-primary"><?php echo t('تسجيل الدخول', 'Sign in', $lang); ?></a>
+      <a href="<?= APP_URL ?>/auth/login" class="btn-primary"><?php echo t('تسجيل الدخول', 'Sign in', $lang); ?></a>
     </nav>
   </header>
 
@@ -43,8 +43,8 @@ function t(string $ar, string $en, string $lang): string {
             $lang
         ); ?></p>
         <div class="hero-actions">
-          <a href="../auth/register.php" class="btn-primary">📚 <?php echo t('ابدأ كطالب', 'Start as student', $lang); ?></a>
-          <a href="../auth/login.php" class="btn-secondary">🎓 <?php echo t('دخول كعضو هيئة تدريس', 'Professor login', $lang); ?></a>
+          <a href="<?= APP_URL ?>/auth/register" class="btn-primary">📚 <?php echo t('ابدأ كطالب', 'Start as student', $lang); ?></a>
+          <a href="<?= APP_URL ?>/auth/login" class="btn-secondary">🎓 <?php echo t('دخول كعضو هيئة تدريس', 'Professor login', $lang); ?></a>
         </div>
       </div>
       <div class="hero-illustration">

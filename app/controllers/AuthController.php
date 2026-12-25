@@ -32,6 +32,7 @@ class AuthController {
         if (!isPost()) {
             redirect(APP_URL . '/auth/login');
         }
+        verifyCsrf();
         
         $email = trim(post('email', ''));
         $password = post('password', '');
@@ -108,6 +109,7 @@ class AuthController {
         if (!isPost()) {
             redirect(APP_URL . '/auth/register');
         }
+        verifyCsrf();
         
         $name = trim(post('name', ''));
         $email = trim(post('email', ''));
@@ -168,22 +170,39 @@ class AuthController {
      * Logout
      */
     public static function logout(): void {
+        if (!isPost()) {
+            redirect(APP_URL . '/');
+        }
+        verifyCsrf();
+
         $userId = currentUserId();
-        
+
         // Clear remember token
         if ($userId) {
             $pdo = db();
             $stmt = $pdo->prepare("UPDATE users SET remember_token = NULL WHERE id = :id");
             $stmt->execute([':id' => $userId]);
-            
+
             logActivity('User logged out', $userId);
         }
-        
+
+        // Clear remember-me cookie
+        setcookie('remember_token', '', [
+            'expires' => time() - 3600,
+            'path' => '/',
+            'secure' => SESSION_SECURE,
+            'httponly' => true,
+            'samesite' => 'Lax'
+        ]);
+
         // Destroy session
-        session_unset();
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+        }
         session_destroy();
-        
-        setFlash('success', 'Logged out successfully / تم تسجيل الخروج');
+
         redirect(APP_URL . '/auth/login');
     }
     

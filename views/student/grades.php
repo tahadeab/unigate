@@ -37,8 +37,8 @@ $grades = $stmt->fetchAll();
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="page-title">📝 الدرجات</h2>
     <div>
-      <a href="dashboard.php" class="btn btn-outline-secondary btn-sm">🏠 الرئيسية</a>
-      <a href="../auth/logout.php" class="btn btn-outline-danger btn-sm">🚪 خروج</a>
+      <a href="<?= APP_URL ?>/student/dashboard" class="btn btn-outline-secondary btn-sm">🏠 الرئيسية</a>
+      <form method="post" action="<?= APP_URL ?>/auth/logout" class="d-inline"><?= csrfField() ?><button type="submit" class="btn btn-outline-danger btn-sm">🚪 خروج</button></form>
     </div>
   </div>
 

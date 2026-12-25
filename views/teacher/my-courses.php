@@ -7,6 +7,7 @@ global $pdo;
 
 // إنشاء واجب جديد
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'create_assignment') {
+    verifyCsrf();
     $course_id = (int)($_POST['course_id'] ?? 0);
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
@@ -24,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'creat
         ':due' => $due_date ?: null,
       ]);
     }
-    header('Location: my_courses.php');
+    header('Location: ' . APP_URL . '/teacher/my-courses');
     exit;
 }
 
@@ -124,8 +125,8 @@ $assignments = $stmt->fetchAll();
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="page-title">📚 مقرراتي</h2>
     <div>
-      <a href="dashboard.php" class="btn btn-outline-secondary btn-sm">🏠 الرئيسية</a>
-      <a href="../auth/logout.php" class="btn btn-outline-danger btn-sm">🚪 خروج</a>
+      <a href="<?= APP_URL ?>/teacher/dashboard" class="btn btn-outline-secondary btn-sm">🏠 الرئيسية</a>
+      <form method="post" action="<?= APP_URL ?>/auth/logout" class="d-inline"><?= csrfField() ?><button type="submit" class="btn btn-outline-danger btn-sm">🚪 خروج</button></form>
     </div>
   </div>
 
@@ -134,6 +135,7 @@ $assignments = $stmt->fetchAll();
     <div class="card-header bg-success text-white">➕ إنشاء واجب جديد</div>
     <div class="card-body">
       <form method="post">
+<?= csrfField() ?>
         <input type="hidden" name="action" value="create_assignment">
         <div class="row g-3">
           <div class="col-md-4">
