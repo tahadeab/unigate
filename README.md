@@ -1,7 +1,6 @@
 # UniGate E-Lecture Platform
 
 [![CI](https://github.com/tahadeab/unigate/actions/workflows/ci.yml/badge.svg)](https://github.com/tahadeab/unigate/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/tahadeab/unigate/actions/workflows/codeql.yml/badge.svg)](https://github.com/tahadeab/unigate/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](License)
 
 A web-based platform for managing university lectures, courses, subjects, departments, and users with role-based access control (RBAC).
