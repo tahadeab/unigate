@@ -81,17 +81,11 @@ A web-based platform for managing university lectures, courses, subjects, depart
 | `UPLOAD_DIR` | Upload directory relative to project root | `uploads` |
 | `MAX_FILE_SIZE` | Maximum upload size in bytes | `10485760` |
 
-## Default Accounts
+## Default Accounts (demo seed only)
 
-After seeding, the following accounts are available:
+`database/seeds.sql` creates one demo account per role (Admin, Professor, Student) with **well-known demo passwords documented in that file**. They exist so a fresh local install can be explored immediately.
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@unigate.com | password123 |
-| Professor | professor@unigate.com | professor123 |
-| Student | student@unigate.com | student123 |
-
-> Change these credentials and set `APP_DEBUG=false` before exposing the application publicly.
+> ⚠️ **Before any public or shared deployment:** change every demo password, remove unused demo accounts, set `APP_DEBUG=false`, and use `SESSION_SECURE=true` behind HTTPS. Do not reuse these demo credentials for real users.
 
 ## Testing & CI
 
