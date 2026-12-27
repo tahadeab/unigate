@@ -3,6 +3,8 @@
 [![CI](https://github.com/tahadeab/unigate/actions/workflows/ci.yml/badge.svg)](https://github.com/tahadeab/unigate/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](License)
 
+> **In 30 seconds:** a bilingual (Arabic/English) university e-lecture platform with RBAC (Admin, Professor, Teacher, Student), course enrollments, assignments, submissions and grading (PHP 8 · PDO · MySQL · Bootstrap 5). Import `database/schema.sql` and `database/seeds.sql`, then open the app — `php -S 127.0.0.1:8000 index.php` for local testing.
+
 A web-based platform for managing university lectures, courses, subjects, departments, and users with role-based access control (RBAC).
 
 ## Features
